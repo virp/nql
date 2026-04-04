@@ -30,7 +30,7 @@ type InsertBuilder struct {
 func Insert(into string) *InsertBuilder {
 	return (&InsertBuilder{
 		data: insertData{
-			PlaceholderFormat: Question,
+			PlaceholderFormat: DefaultPlaceholderFormat(),
 		},
 	}).Into(into)
 }
@@ -65,7 +65,7 @@ func Replace(into string) *InsertBuilder {
 
 // PlaceholderFormat sets the query placeholder format.
 func (b *InsertBuilder) PlaceholderFormat(f PlaceholderFormat) *InsertBuilder {
-	b.data.PlaceholderFormat = f
+	b.data.PlaceholderFormat = normalizePlaceholderFormat(f)
 	return b
 }
 
@@ -253,7 +253,7 @@ func (b *InsertBuilder) appendSelectToSQL(w io.Writer, args []any) ([]any, error
 		return args, errors.New("select clause for insert statements are not set")
 	}
 
-	selectSQL, selectArgs, err := b.data.Select.ToSql()
+	selectSQL, selectArgs, err := nestedToSql(b.data.Select)
 	if err != nil {
 		return args, err
 	}

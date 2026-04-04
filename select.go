@@ -32,7 +32,7 @@ type SelectBuilder struct {
 func Select(columns ...string) *SelectBuilder {
 	b := &SelectBuilder{
 		data: selectData{
-			PlaceholderFormat: Question,
+			PlaceholderFormat: DefaultPlaceholderFormat(),
 		},
 	}
 	return b.Columns(columns...)
@@ -60,7 +60,7 @@ func (b *SelectBuilder) Clone() *SelectBuilder {
 
 // PlaceholderFormat sets the query placeholder format.
 func (b *SelectBuilder) PlaceholderFormat(f PlaceholderFormat) *SelectBuilder {
-	b.data.PlaceholderFormat = f
+	b.data.PlaceholderFormat = normalizePlaceholderFormat(f)
 	return b
 }
 

@@ -27,7 +27,7 @@ type DeleteBuilder struct {
 func Delete(from string) *DeleteBuilder {
 	return (&DeleteBuilder{
 		data: deleteData{
-			PlaceholderFormat: Question,
+			PlaceholderFormat: DefaultPlaceholderFormat(),
 		},
 	}).From(from)
 }
@@ -49,7 +49,7 @@ func (b *DeleteBuilder) Clone() *DeleteBuilder {
 
 // PlaceholderFormat sets the query placeholder format.
 func (b *DeleteBuilder) PlaceholderFormat(f PlaceholderFormat) *DeleteBuilder {
-	b.data.PlaceholderFormat = f
+	b.data.PlaceholderFormat = normalizePlaceholderFormat(f)
 	return b
 }
 

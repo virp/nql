@@ -155,6 +155,18 @@ format is `Question`, and the package also provides `Dollar`, `Colon`, and
 rewritten once by the outer builder. During that final rewrite, escaped `??`
 collapses to a literal `?` instead of becoming a numbered placeholder.
 
+If your application consistently uses one placeholder style, configure it once
+at startup and new builders will pick it up automatically:
+
+```go
+func main() {
+    nql.SetDefaultPlaceholderFormat(nql.Dollar)
+}
+```
+
+Per-builder `PlaceholderFormat(...)` still overrides the package default when a
+specific query needs a different placeholder style.
+
 ## Important limitations
 
 - The package does not validate SQL identifiers or protect from malformed raw

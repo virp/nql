@@ -36,7 +36,7 @@ type UpdateBuilder struct {
 func Update(table string) *UpdateBuilder {
 	return (&UpdateBuilder{
 		data: updateData{
-			PlaceholderFormat: Question,
+			PlaceholderFormat: DefaultPlaceholderFormat(),
 		},
 	}).Table(table)
 }
@@ -59,7 +59,7 @@ func (b *UpdateBuilder) Clone() *UpdateBuilder {
 
 // PlaceholderFormat sets the query placeholder format.
 func (b *UpdateBuilder) PlaceholderFormat(f PlaceholderFormat) *UpdateBuilder {
-	b.data.PlaceholderFormat = f
+	b.data.PlaceholderFormat = normalizePlaceholderFormat(f)
 	return b
 }
 

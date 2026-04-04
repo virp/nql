@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"fmt"
 	"strings"
+	"sync"
 )
 
 // PlaceholderFormat rewrites question-mark placeholders into a target format.
@@ -24,6 +25,33 @@ var (
 	// AtP replaces ? with @p1, @p2, ...
 	AtP PlaceholderFormat = atpFormat{}
 )
+
+var (
+	defaultPlaceholderFormat   = Question
+	defaultPlaceholderFormatMu sync.RWMutex
+)
+
+// SetDefaultPlaceholderFormat configures the placeholder format used by new builders.
+// Passing nil resets the default to Question.
+func SetDefaultPlaceholderFormat(f PlaceholderFormat) {
+	defaultPlaceholderFormatMu.Lock()
+	defer defaultPlaceholderFormatMu.Unlock()
+	defaultPlaceholderFormat = normalizePlaceholderFormat(f)
+}
+
+// DefaultPlaceholderFormat returns the placeholder format used by new builders.
+func DefaultPlaceholderFormat() PlaceholderFormat {
+	defaultPlaceholderFormatMu.RLock()
+	defer defaultPlaceholderFormatMu.RUnlock()
+	return defaultPlaceholderFormat
+}
+
+func normalizePlaceholderFormat(f PlaceholderFormat) PlaceholderFormat {
+	if f == nil {
+		return Question
+	}
+	return f
+}
 
 type questionFormat struct{}
 
@@ -79,7 +107,7 @@ func replacePositionalPlaceholders(sql, prefix string) (string, error) {
 
 		i++
 		buf.WriteString(sql[:p])
-		fmt.Fprintf(buf, "%s%d", prefix, i)
+		_, _ = fmt.Fprintf(buf, "%s%d", prefix, i)
 		sql = sql[p+1:]
 	}
 
